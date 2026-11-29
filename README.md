@@ -1,5 +1,5 @@
-# ♡ Be My Lover ♡
-### A little world made for two.
+# ♡ Be My Lover ♡ [PT-BR]
+### Um pequeno mundo feito para dois.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-98C9A3?style=for-the-badge&logo=minecraft&logoColor=white" />
@@ -7,55 +7,53 @@
 </p>
 
 <p align="center">
-  <i>"Every adventure is better when I'm with you."</i>
+  <i>"Toda aventura é melhor quando estou com você."</i>
 </p>
 
 ---
 
-## 🌷 Welcome to Be My Lover!
+## 🌷 Bem-vindo ao Be My Lover!
 
-**Be My Lover** is a cozy Minecraft modpack made for creating memories, exploring beautiful places, building lovely homes and enjoying little adventures together.
+**Be My Lover** é um modpack aconchegante de Minecraft, criado para compartilhar momentos especiais, explorar lugares incríveis, construir casinhas encantadoras e viver pequenas aventuras juntos.
 
-Whether you're decorating your dream house, exploring the world, farming, or simply spending time together, this modpack is all about making your Minecraft experience a little more special.
+Seja decorando a casa dos sonhos, explorando o mundo, cuidando de plantações ou simplesmente passando um tempo juntos, este modpack foi feito para tornar sua experiência no Minecraft ainda mais especial.
 
-Because sometimes, all you need is a world, a home, and someone to share it with. ♡
+Porque, às vezes, tudo o que precisamos é de um mundo, um lar e alguém para compartilhar tudo isso. ♡
 
-## 🎀 Features
+## 🎀 Recursos
 
-- 🏡 **Cute Decorations** — Make your house feel like home.
-- 🌸 **Cozy Atmosphere** — Beautiful details to make every place special.
-- 🧸 **Quality of Life** — Small improvements for a smoother experience.
-- 🌿 **Exploration** — Discover new places and enjoy the world.
-- 💗 **Multiplayer Adventures** — Better together!
+- 🏡 **Decorações fofinhas** — Transforme sua casa em um verdadeiro lar.
+- 🌸 **Atmosfera aconchegante** — Pequenos detalhes que tornam cada lugar especial.
+- 🧸 **Qualidade de vida** — Melhorias para deixar sua experiência mais agradável.
+- 🌿 **Exploração** — Descubra novos lugares e aproveite o mundo.
+- 💗 **Aventuras multiplayer** — Tudo fica melhor quando estamos juntos!
 
-## 🧁 Installation
+## 🧁 Instalação
 
-1. Download and install [FreeMcLauncher](https://github.com/FreeMcLauncher/FreeMcLauncher) or another compatible launcher.
-2. Download the modpack files.
-3. Import the modpack into your launcher.
-4. Make sure you're using the correct Minecraft and NeoForge versions.
-5. Launch the game and enjoy!
+1. Instale qualquer launcher de Minecraft. O modpack é compatível com absolutamente qualquer launcher.
+2. Baixe o instalador disponível na página de **Releases**.
+3. Execute o instalador e pronto! É só aproveitar. ♡
 
-## ⚙️ Requirements
+## ⚙️ Requisitos
 
-| Component | Version |
+| Componente | Versão |
 |---|---|
 | Minecraft | 1.21.1 |
 | Mod Loader | NeoForge |
-| Multiplayer | Supported |
+| Multiplayer | Compatível |
 
-## 💌 A Little Reminder
+## 💌 Um pequeno lembrete
 
-This modpack was made with love.
+Este modpack foi feito com muito carinho.
 
-Take your time, explore, decorate, build something beautiful and, most importantly, have fun.
+Vá com calma, explore, decore, construa algo bonito e, acima de tudo, divirta-se.
 
-There are no rushes, no goals to complete and no perfect way to play.
+Não existe pressa, objetivos obrigatórios ou uma maneira perfeita de jogar.
 
-Just you, me, and our little world.
+Apenas você, eu e o nosso pequeno mundo.
 
 <p align="center">
-  <b>Made with ♡</b>
+  <b>Feito com ♡</b>
   <br/>
-  <i>Be My Lover — A little world for our little adventures.</i>
+  <i>Be My Lover — Um pequeno mundo para nossas pequenas aventuras.</i>
 </p>
