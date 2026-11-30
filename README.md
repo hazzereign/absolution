@@ -1,3 +1,4 @@
+<img width="1279" height="719" alt="banner" src="./bmlbanner.png" />
 # ♡ Be My Lover ♡ [PT-BR]
 ### Um pequeno mundo feito para dois.
 
