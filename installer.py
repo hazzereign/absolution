@@ -4,7 +4,7 @@
 Absolution installer  ✦
 Instala o modpack NeoForge 1.21.1 em qualquer launcher (.minecraft, SKLauncher,
 TLauncher, Freesm, Prism...). A versão, o link do zip e o resumo das novidades
-vêm do version.txt do repositório https://github.com/hazzereign/bemylover
+vêm do version.txt do repositório https://github.com/hazzereign/absolution
 
 O zip tem 4 pastas (config, resourcepacks, mods, shaderpacks) e tudo vai para a
 pasta do Minecraft da instância escolhida.
@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Optional
 
 # ───────────────────────────── configuração ─────────────────────────────
-REPO = "hazzereign/bemylover"
+REPO = "hazzereign/absolution"
 APP_NAME = "absolution"
 APP_VERSION = "2.0.0"
 TARGET_MC = "1.21.1"
