@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-bemylover installer  ♥
-Instala o modpack NeoForge 1.21.1 de https://github.com/hazzereign/bemylover
-(versão e link de download vêm do version.txt do repositório) em qualquer launcher (.minecraft, SKLauncher, TLauncher, Freesm, Prism...).
+Absolution installer  ✦
+Instala o modpack NeoForge 1.21.1 em qualquer launcher (.minecraft, SKLauncher,
+TLauncher, Freesm, Prism...). A versão, o link do zip e o resumo das novidades
+vêm do version.txt do repositório https://github.com/hazzereign/bemylover
+
+O zip tem 4 pastas (config, resourcepacks, mods, shaderpacks) e tudo vai para a
+pasta do Minecraft da instância escolhida.
 
 Só usa a biblioteca padrão do Python 3.9+ (nada de pip install).
 
-    python bemylover_installer.py            # modo interativo
-    python bemylover_installer.py --check    # só checa atualizações
-    python bemylover_installer.py --update   # atualiza tudo que já foi instalado
-
-Dica: defina GITHUB_TOKEN se bater no limite de requisições da API do GitHub.
+    python absolution_installer.py            # modo interativo
+    python absolution_installer.py --check    # só checa atualizações
+    python absolution_installer.py --update   # atualiza tudo que já foi instalado
 """
 from __future__ import annotations
 
@@ -25,24 +27,25 @@ import re
 import shutil
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
 # ───────────────────────────── configuração ─────────────────────────────
 REPO = "hazzereign/bemylover"
-APP_NAME = "bemylover"
-APP_VERSION = "1.0.0"
+APP_NAME = "absolution"
+APP_VERSION = "2.0.0"
 TARGET_MC = "1.21.1"
-API = "https://api.github.com"
 VERSION_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/main/version.txt"
-MANIFEST = ".bemylover.json"  # fica dentro da pasta mods, controla o que foi instalado
+MANIFEST = ".absolution.json"  # fica na pasta do Minecraft, controla o que foi instalado
 
 IS_WIN = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
@@ -81,8 +84,8 @@ def _sgr(code: str) -> str:
 
 RESET, BOLD, DIM = _sgr("0"), _sgr("1"), _sgr("2")
 
-PINK = (244, 114, 182)
-VIOLET = (167, 139, 250)
+MINT = (52, 211, 153)
+SKY = (56, 189, 248)
 GREEN = (134, 239, 172)
 YELLOW = (253, 224, 71)
 RED = (248, 113, 113)
@@ -109,7 +112,7 @@ def lerp(a: tuple, b: tuple, t: float) -> tuple:
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))  # type: ignore[return-value]
 
 
-def gradient(text: str, c1: tuple = PINK, c2: tuple = VIOLET) -> str:
+def gradient(text: str, c1: tuple = MINT, c2: tuple = SKY) -> str:
     if not COLOR:
         return text
     n = max(len(text) - 1, 1)
@@ -162,14 +165,14 @@ def fail(msg: str) -> None:
 
 
 def info(msg: str) -> None:
-    print(f"  {paint('◆', VIOLET, True)} {msg}")
+    print(f"  {paint('◆', SKY, True)} {msg}")
 
 
 def banner() -> None:
     w = min(term_width(), 60)
     inner = w - 2
-    title = "♥  b e m y l o v e r  ♥"
-    sub = f"installer de mods · NeoForge {TARGET_MC}"
+    title = "✦  A B S O L U T I O N  ✦"
+    sub = f"instalador do modpack · NeoForge {TARGET_MC}"
 
     def row(text: str, painter) -> str:
         left = (inner - len(text)) // 2
@@ -178,13 +181,13 @@ def banner() -> None:
 
     print()
     print(gradient("╭" + "─" * inner + "╮"))
-    print(row(title, lambda t: gradient(t, PINK, VIOLET)))
+    print(row(title, lambda t: gradient(t, MINT, SKY)))
     print(row(sub, dim))
     print(gradient("╰" + "─" * inner + "╯"))
     print()
 
 
-def panel(lines: list[str], color: tuple = VIOLET) -> None:
+def panel(lines: list[str], color: tuple = SKY) -> None:
     plain = [re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", ln) for ln in lines]
     width = min(max((len(p) for p in plain), default=10), term_width() - 6)
     print(paint("  ╭" + "─" * (width + 2) + "╮", color))
@@ -297,7 +300,7 @@ def select(title: str, opts: list[Opt], subtitle: str = "", back: bool = True) -
             if idx >= top + page:
                 top = idx - page + 1
 
-            lines = [f" {paint('?', PINK, True)} {BOLD}{title}{RESET}" + (f"  {dim(subtitle)}" if subtitle else "")]
+            lines = [f" {paint('?', MINT, True)} {BOLD}{title}{RESET}" + (f"  {dim(subtitle)}" if subtitle else "")]
             lines.append(dim("   ↑ mais") if top > 0 else "")
             for i in range(top, min(top + page, n)):
                 o = opts[i]
@@ -308,7 +311,7 @@ def select(title: str, opts: list[Opt], subtitle: str = "", back: bool = True) -
                 hint = ("  " + clip(o.hint, rest)) if (o.hint and rest > 6) else ""
                 badge_txt = paint(badge, o.badge_color) if badge else ""
                 if i == idx:
-                    lines.append(f" {paint('❯', PINK, True)} {paint(label, WHITE, True)}{dim(hint)}{badge_txt}")
+                    lines.append(f" {paint('❯', MINT, True)} {paint(label, WHITE, True)}{dim(hint)}{badge_txt}")
                 else:
                     lines.append(f"   {label}{dim(hint)}{badge_txt}")
             lines.extend([""] * (page - (min(top + page, n) - top)))
@@ -348,7 +351,7 @@ def select(title: str, opts: list[Opt], subtitle: str = "", back: bool = True) -
 
 def ask(prompt: str) -> str:
     try:
-        return input(f" {paint('?', PINK, True)} {prompt} {paint('›', GRAY)} ").strip().strip('"')
+        return input(f" {paint('?', MINT, True)} {prompt} {paint('›', GRAY)} ").strip().strip('"')
     except EOFError:
         return ""
 
@@ -364,7 +367,7 @@ class Spinner:
     def _run(self) -> None:
         i = 0
         while not self._stop.is_set():
-            color = lerp(PINK, VIOLET, (i % 10) / 9)
+            color = lerp(MINT, SKY, (i % 10) / 9)
             sys.stdout.write(f"\r{ESC}2K  {fg(*color)}{self.FRAMES[i % 10]}{RESET} {self.text}")
             sys.stdout.flush()
             i += 1
@@ -392,7 +395,7 @@ def bar(frac: float, width: int) -> str:
     filled = int(round(frac * width))
     if not COLOR:
         return "#" * filled + "-" * (width - filled)
-    done = "".join(f"{fg(*lerp(PINK, VIOLET, i / max(width - 1, 1)))}█" for i in range(filled))
+    done = "".join(f"{fg(*lerp(MINT, SKY, i / max(width - 1, 1)))}█" for i in range(filled))
     return done + fg(*TRACK) + "░" * (width - filled) + RESET
 
 
@@ -453,7 +456,7 @@ class Progress:
             sys.stdout.flush()
 
 
-# ───────────────────────────── GitHub / modpack ──────────────────────────
+# ───────────────────────────── version.txt / download ────────────────────
 class FriendlyError(Exception):
     """Erro que pode ser mostrado direto pro usuário."""
 
@@ -463,32 +466,15 @@ class IntegrityError(Exception):
 
 
 @dataclass
-class RemoteFile:
-    name: str
-    url: str
-    size: int
-    fp: str  # muda sempre que o conteúdo muda
-    sha256: Optional[str] = None
-    git_sha: Optional[str] = None
-
-
-@dataclass
 class RemotePack:
     label: str  # versão (linha 1 do version.txt)
-    links: list[str]  # links de download (linhas 2+ do version.txt)
-    extras: list[RemoteFile] = field(default_factory=list)  # downloads externos (Google Drive etc.)
-    direct: list[RemoteFile] = field(default_factory=list)  # .jar da pasta mods/ do repo (resolvido na instalação)
-    resolved: bool = False
+    url: str  # link do zip (linha 2)
+    summary: str = ""  # resumo das novidades (linha 3)
 
     @property
     def fp(self) -> str:
-        """Identidade da versão: só muda quando o version.txt muda."""
-        return hashlib.sha1((self.label + "\n" + "\n".join(self.links)).encode()).hexdigest()[:12]
-
-    @property
-    def count_label(self) -> str:
-        n = len(self.extras)
-        return f"{n} download(s) externo(s) + mods do repositório" if n else "mods do repositório"
+        """Identidade da versão: só muda quando a versão ou o link mudam."""
+        return hashlib.sha1((self.label + "\n" + self.url).encode()).hexdigest()[:12]
 
 
 _OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())  # o Drive usa cookies no aviso de vírus
@@ -498,27 +484,7 @@ def http_open(url: str, accept: Optional[str] = None):
     headers = {"User-Agent": f"{APP_NAME}-installer/{APP_VERSION}"}
     if accept:
         headers["Accept"] = accept
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if token and urllib.parse.urlparse(url).hostname == "api.github.com":
-        headers["Authorization"] = f"Bearer {token}"
     return _OPENER.open(urllib.request.Request(url, headers=headers), timeout=30)
-
-
-def api_json(path: str):
-    try:
-        with http_open(API + path, "application/vnd.github+json") as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None
-        if e.code in (403, 429):
-            raise FriendlyError(
-                "O GitHub limitou as requisições (muitas consultas em pouco tempo).\n"
-                "Espere um pouco ou defina a variável de ambiente GITHUB_TOKEN."
-            )
-        raise FriendlyError(f"O GitHub respondeu com erro {e.code}.")
-    except (urllib.error.URLError, TimeoutError, OSError):
-        raise FriendlyError("Não consegui falar com o GitHub. Verifique sua conexão com a internet.")
 
 
 def safe_name(name: str) -> str:
@@ -537,7 +503,7 @@ def drive_id(url: str) -> Optional[str]:
 
 
 def fetch_pack() -> RemotePack:
-    """Lê o version.txt do repositório: linha 1 = versão, linhas seguintes = links de download."""
+    """Lê o version.txt: linha 1 = versão, linha 2 = link do zip, linha 3 = resumo das novidades."""
     try:
         with http_open(f"{VERSION_URL}?t={int(time.time())}") as r:  # ?t= fura o cache do raw.githubusercontent
             text = r.read().decode("utf-8-sig", "replace")
@@ -549,33 +515,12 @@ def fetch_pack() -> RemotePack:
         raise FriendlyError("Não consegui falar com o GitHub. Verifique sua conexão com a internet.")
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     if not lines:
-        raise FriendlyError("O version.txt está vazio (linha 1 = versão, linha 2 = link de download).")
-    label = lines[0]
-    links = [ln for ln in lines[1:] if ln.lower().startswith("https://")]
-    extras = []
-    for ln in links:
-        fid = drive_id(ln)
-        extras.append(RemoteFile(f"drive-{fid}" if fid else safe_name(urllib.parse.urlparse(ln).path) or "download", ln, 0, f"{label}:{fid or ln}"))
-    return RemotePack(label, links, extras)
-
-
-def load_repo_mods(pack: RemotePack) -> None:
-    """Lista os .jar que estão numa pasta mods/ do repositório (os que cabem no limite do GitHub)."""
-    if pack.resolved:
-        return
-    meta = api_json(f"/repos/{REPO}")
-    if not meta:
-        raise FriendlyError(f"Repositório {REPO} não encontrado (ou está privado).")
-    branch = meta.get("default_branch", "main")
-    tree = api_json(f"/repos/{REPO}/git/trees/{urllib.parse.quote(branch)}?recursive=1")
-    for e in (tree or {}).get("tree", []):
-        if e.get("type") != "blob":
-            continue
-        path, parts = e["path"], e["path"].lower().split("/")
-        if parts[-1].endswith(".jar") and "mods" in parts[:-1]:
-            url = f"https://raw.githubusercontent.com/{REPO}/{urllib.parse.quote(branch)}/{urllib.parse.quote(path)}"
-            pack.direct.append(RemoteFile(safe_name(path), url, int(e.get("size", 0)), e["sha"], git_sha=e["sha"]))
-    pack.resolved = True
+        raise FriendlyError("O version.txt está vazio (linha 1 = versão, 2 = link do zip, 3 = resumo).")
+    url_i = next((i for i, ln in enumerate(lines) if i > 0 and ln.lower().startswith("https://")), None)
+    if url_i is None:
+        raise FriendlyError("O version.txt não tem o link do zip na linha 2.")
+    summary = next((ln for ln in lines[url_i + 1:] if not ln.lower().startswith("https://")), "")
+    return RemotePack(lines[0], lines[url_i], summary)
 
 
 def parse_filename(headers) -> str:
@@ -613,13 +558,13 @@ def open_download(url: str):
     raise FriendlyError("Não consegui passar pela página de confirmação do Google Drive.")
 
 
-def fetch_extra(rf: RemoteFile, tmp: Path, cb) -> str:
-    """Baixa um link externo para 'tmp' e devolve o nome do arquivo informado pelo servidor."""
+def fetch_archive(url: str, tmp: Path, cb) -> str:
+    """Baixa o zip para 'tmp' e devolve o nome do arquivo informado pelo servidor."""
     last: Optional[Exception] = None
     for attempt in range(3):
         try:
-            with open_download(rf.url) as r:
-                fname = parse_filename(r.headers) or Path(urllib.parse.urlparse(rf.url).path).name
+            with open_download(url) as r:
+                fname = parse_filename(r.headers)
                 length = int(r.headers.get("Content-Length") or 0)
                 got = 0
                 with open(tmp, "wb") as out:
@@ -638,96 +583,19 @@ def fetch_extra(rf: RemoteFile, tmp: Path, cb) -> str:
         except (urllib.error.URLError, OSError, IntegrityError, TimeoutError) as e:
             last = e
             time.sleep(1.5 * (attempt + 1))
-    raise FriendlyError(f"Falha ao baixar o arquivo do link: {last}")
-
-
-MOD_MARKERS = ("META-INF/neoforge.mods.toml", "META-INF/mods.toml")
-
-
-def place_download(tmp: Path, fname: str, mods_dir: Path) -> list[str]:
-    """Coloca o baixado na pasta mods: um mod .jar vai direto; um .zip tem os .jar de dentro extraídos."""
-    if not zipfile.is_zipfile(tmp):
-        raise FriendlyError("O arquivo baixado não é um .jar nem um .zip válido (confira o link no version.txt).")
-    name = safe_name(fname) if fname else ""
-    with zipfile.ZipFile(tmp) as zf:
-        if zf.testzip() is not None:
-            raise FriendlyError("O arquivo baixado veio corrompido. Tente de novo.")
-        if name.lower().endswith(".jar") or any(m in zf.namelist() for m in MOD_MARKERS):
-            if not name.lower().endswith(".jar"):
-                name = (Path(name).stem or "bemylover-extra") + ".jar"
-            part = mods_dir / (name + ".part")
-            shutil.copyfile(tmp, part)
-            os.replace(part, mods_dir / name)
-            return [name]
-        placed: list[str] = []
-        for m in zf.infolist():
-            if m.is_dir() or not m.filename.lower().endswith(".jar") or m.filename.startswith("__MACOSX"):
-                continue
-            jar = safe_name(m.filename)
-            part = mods_dir / (jar + ".part")
-            with zf.open(m) as src, open(part, "wb") as dst:
-                shutil.copyfileobj(src, dst)
-            os.replace(part, mods_dir / jar)
-            placed.append(jar)
-    if not placed:
-        raise FriendlyError("O .zip baixado não tem nenhum .jar dentro.")
-    return placed
-
-
-def _fetch_once(url: str, dest: Path, size_hint: int, cb, sha256: Optional[str], git_sha: Optional[str]) -> None:
-    part = dest.with_name(dest.name + ".part")
-    h256 = hashlib.sha256()
-    hgit = hashlib.sha1(f"blob {size_hint}\0".encode())
-    got = 0
-    try:
-        with http_open(url) as r, open(part, "wb") as out:
-            length = int(r.headers.get("Content-Length") or 0)
-            total = length or size_hint
-            while True:
-                chunk = r.read(64 * 1024)
-                if not chunk:
-                    break
-                out.write(chunk)
-                h256.update(chunk)
-                hgit.update(chunk)
-                got += len(chunk)
-                cb(got, total, len(chunk))
-        if length and got != length:
-            raise IntegrityError("download incompleto")
-        if sha256 and h256.hexdigest().lower() != sha256.lower():
-            raise IntegrityError("checksum SHA-256 não confere")
-        if git_sha and got == size_hint and hgit.hexdigest() != git_sha:
-            raise IntegrityError("checksum do arquivo não confere")
-        os.replace(part, dest)
-    except BaseException:
-        try:
-            part.unlink()
-        except OSError:
-            pass
-        raise
-
-
-def fetch_to_file(rf: RemoteFile, dest: Path, cb) -> None:
-    last: Optional[Exception] = None
-    for attempt in range(3):
-        try:
-            return _fetch_once(rf.url, dest, rf.size, cb, rf.sha256, rf.git_sha)
-        except (urllib.error.URLError, OSError, IntegrityError, TimeoutError) as e:
-            last = e
-            time.sleep(1.5 * (attempt + 1))
-    raise FriendlyError(f"Falha ao baixar {rf.name}: {last}")
+    raise FriendlyError(f"Falha ao baixar o zip: {last}")
 
 
 # ───────────────────────────── manifest / config ─────────────────────────
-def load_manifest(mods_dir: Path) -> Optional[dict]:
+def load_manifest(game_dir: Path) -> Optional[dict]:
     try:
-        return json.loads((mods_dir / MANIFEST).read_text(encoding="utf-8"))
+        return json.loads((game_dir / MANIFEST).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
 
-def save_manifest(mods_dir: Path, data: dict) -> None:
-    (mods_dir / MANIFEST).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+def save_manifest(game_dir: Path, data: dict) -> None:
+    (game_dir / MANIFEST).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def config_path() -> Path:
@@ -737,14 +605,15 @@ def config_path() -> Path:
 
 def load_installs() -> list[dict]:
     try:
-        return json.loads(config_path().read_text(encoding="utf-8")).get("installs", [])
+        items = json.loads(config_path().read_text(encoding="utf-8")).get("installs", [])
     except (OSError, ValueError):
         return []
+    return [i for i in items if i.get("game_dir")]
 
 
-def remember_install(launcher: str, instance: Optional[str], mods_dir: Path) -> None:
-    installs = [i for i in load_installs() if i.get("mods_dir") != str(mods_dir)]
-    installs.append({"launcher": launcher, "instance": instance, "mods_dir": str(mods_dir)})
+def remember_install(launcher: str, instance: Optional[str], game_dir: Path) -> None:
+    installs = [i for i in load_installs() if i.get("game_dir") != str(game_dir)]
+    installs.append({"launcher": launcher, "instance": instance, "game_dir": str(game_dir)})
     p = config_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps({"installs": installs}, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -752,13 +621,11 @@ def remember_install(launcher: str, instance: Optional[str], mods_dir: Path) -> 
 
 def install_status(inst: dict, pack: RemotePack) -> tuple[str, str]:
     """('ok'|'outdated'|'missing', versão instalada)"""
-    mods = Path(inst["mods_dir"])
-    if not mods.is_dir():
-        return "missing", ""
-    m = load_manifest(mods)
+    gd = Path(inst["game_dir"])
+    m = load_manifest(gd) if gd.is_dir() else None
     if not m:
         return "missing", ""
-    gone = [n for n in m.get("files", {}) if not (mods / n).exists()]
+    gone = [rel for rel in m.get("files", {}) if not rel.startswith("config/") and not (gd / rel).exists()]
     if m.get("pack_fp") != pack.fp or gone:
         return "outdated", m.get("version", "?")
     return "ok", m.get("version", "?")
@@ -959,94 +826,138 @@ def flat_mods_dir(root: Path) -> Path:
 
 
 # ───────────────────────────── instalação ────────────────────────────────
-def install_pack(pack: RemotePack, mods_dir: Path) -> dict:
-    if not pack.resolved:
-        with Spinner("Listando os mods do repositório…"):
-            load_repo_mods(pack)
-    if not (pack.direct or pack.extras):
-        raise FriendlyError("Não há nada para instalar: sem mods no repositório e sem link no version.txt.")
+FOLDERS = ("config", "resourcepacks", "mods", "shaderpacks")
+JUNK = {".ds_store", "thumbs.db", "desktop.ini"}
 
-    mods_dir.mkdir(parents=True, exist_ok=True)
-    mf = load_manifest(mods_dir) or {}
+
+def crc_of(path: Path) -> str:
+    crc = 0
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(1 << 20)
+            if not chunk:
+                return f"{crc & 0xFFFFFFFF:08x}"
+            crc = zlib.crc32(chunk, crc)
+
+
+def pack_members(zf: zipfile.ZipFile) -> list[tuple[zipfile.ZipInfo, str]]:
+    """Arquivos do zip dentro de config/resourcepacks/mods/shaderpacks (aceita uma pasta-raiz extra em volta)."""
+    out = []
+    for m in zf.infolist():
+        if m.is_dir():
+            continue
+        parts = [p for p in m.filename.replace("\\", "/").split("/") if p not in ("", ".")]
+        if ".." in parts or "__MACOSX" in parts or not parts or parts[-1].lower() in JUNK:
+            continue
+        for i in range(min(2, len(parts) - 1)):
+            if parts[i].lower() in FOLDERS:
+                out.append((m, "/".join([parts[i].lower()] + parts[i + 1:])))
+                break
+    return out
+
+
+def apply_pack(zpath: Path, game_dir: Path, old_files: dict, new_files: dict, prog: "Progress") -> dict:
+    stats = {"written": 0, "kept": 0, "backups": 0, "by_folder": {f: 0 for f in FOLDERS}}
+    root = str(game_dir.resolve())
+    with zipfile.ZipFile(zpath) as zf:
+        if zf.testzip() is not None:
+            raise FriendlyError("O zip baixado veio corrompido. Tente de novo.")
+        members = pack_members(zf)
+        if not members:
+            raise FriendlyError("O zip não tem as pastas config, resourcepacks, mods ou shaderpacks.")
+        total = len(members)
+        for i, (m, rel) in enumerate(members, 1):
+            prog.name, prog.cur = rel, (i - 1) / total
+            prog.render()
+            dest = game_dir / rel
+            if not str(dest.resolve()).startswith(root + os.sep):
+                continue  # proteção contra caminhos maliciosos no zip
+            top = rel.split("/", 1)[0]
+            crc = f"{m.CRC:08x}"
+            fp = f"{crc}:{m.file_size}"
+            old = old_files.get(rel)
+            if dest.is_file():
+                if old == fp and (top == "config" or dest.stat().st_size == m.file_size):
+                    new_files[rel] = fp  # já está na versão certa (config: preserva edições do usuário)
+                    stats["kept"] += 1
+                    continue
+                if dest.stat().st_size == m.file_size and crc_of(dest) == crc:
+                    new_files[rel] = fp
+                    stats["kept"] += 1
+                    continue
+                if top == "config" and (old is None or crc_of(dest) != old.split(":")[0]):
+                    shutil.copyfile(dest, dest.with_name(dest.name + ".bak"))  # o usuário editou: guarda a cópia
+                    stats["backups"] += 1
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            part = dest.with_name(dest.name + ".part")
+            with zf.open(m) as src, open(part, "wb") as out:
+                shutil.copyfileobj(src, out, 1 << 20)
+            os.replace(part, dest)
+            new_files[rel] = fp
+            stats["written"] += 1
+            stats["by_folder"][top] += 1
+    return stats
+
+
+def install_pack(pack: RemotePack, game_dir: Path) -> dict:
+    game_dir.mkdir(parents=True, exist_ok=True)
+    mf = load_manifest(game_dir) or {}
     old_files: dict = dict(mf.get("files", {}))
-    old_arch: dict = dict(mf.get("archives", {}))
+    if old_files and mf.get("pack_fp") == pack.fp and all(
+        (game_dir / rel).exists() for rel in old_files if not rel.startswith("config/")
+    ):
+        return {"written": 0, "kept": len(old_files), "backups": 0, "removed": 0, "by_folder": {}, "already": True}
+
     new_files: dict = {}
-    new_arch: dict = {}
-    kept = 0
-
-    todo_direct: list[RemoteFile] = []
-    for f in pack.direct:
-        if (mods_dir / f.name).exists() and old_files.get(f.name) == f.fp:
-            new_files[f.name] = f.fp
-            kept += 1
-        else:
-            todo_direct.append(f)
-    todo_extras: list[RemoteFile] = []
-    for z in pack.extras:
-        rec = old_arch.get(z.name)
-        if rec and rec.get("fp") == z.fp and all((mods_dir / n).exists() for n in rec.get("files", [])):
-            new_arch[z.name] = rec
-            for n in rec["files"]:
-                new_files[n] = z.fp
-                kept += 1
-        else:
-            todo_extras.append(z)
-
-    prog = Progress(len(todo_direct) + len(todo_extras))
-    installed = 0
+    prog = Progress(2)
+    tmp = Path(tempfile.gettempdir()) / f"{APP_NAME}-{os.getpid()}.zip.tmp"
     try:
-        for f in todo_direct:
-            prog.begin(f.name)
-            fetch_to_file(f, mods_dir / f.name, prog.tick)
-            new_files[f.name] = f.fp
-            installed += 1
-            prog.end_item()
-        for z in todo_extras:
-            prog.begin("baixando do Google Drive…" if drive_id(z.url) else z.name)
-            tmp = Path(tempfile.gettempdir()) / f"{APP_NAME}-{os.getpid()}-{z.name}.tmp"
-            try:
-                fname = fetch_extra(z, tmp, prog.tick)
-                if fname:
-                    prog.name = fname
-                names = place_download(tmp, fname, mods_dir)
-            finally:
-                try:
-                    tmp.unlink()
-                except OSError:
-                    pass
-            for n in names:
-                new_files[n] = z.fp
-            new_arch[z.name] = {"fp": z.fp, "files": names}
-            installed += len(names)
-            prog.end_item()
+        prog.begin("baixando do Google Drive…" if drive_id(pack.url) else "baixando…")
+        fname = fetch_archive(pack.url, tmp, prog.tick)
+        if fname:
+            prog.name = fname
+        prog.end_item()
+        prog.begin("extraindo…")
+        stats = apply_pack(tmp, game_dir, old_files, new_files, prog)
+        prog.end_item()
     except BaseException:
         prog.close()
-        # guarda o que já foi feito; pack_fp antigo mantém a instalação marcada como desatualizada
-        save_manifest(mods_dir, {**mf, "files": {**old_files, **new_files}, "archives": {**old_arch, **new_arch}})
+        if new_files:  # guarda o que já foi feito; sem pack_fp novo a instalação continua 'desatualizada'
+            save_manifest(game_dir, {**mf, "files": {**old_files, **new_files}})
         raise
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
     prog.close()
 
-    removed = []
-    for name in old_files:
-        if name not in new_files:
+    removed = 0
+    root = str(game_dir.resolve())
+    for rel in old_files:
+        if rel in new_files or rel.startswith("config/"):
+            continue  # configs antigas ficam: podem ter edições do usuário
+        p = game_dir / rel
+        if str(p.resolve()).startswith(root + os.sep):
             try:
-                (mods_dir / name).unlink()
-                removed.append(name)
+                p.unlink()
+                removed += 1
             except OSError:
                 pass
 
     save_manifest(
-        mods_dir,
+        game_dir,
         {
             "repo": REPO,
             "version": pack.label,
             "pack_fp": pack.fp,
+            "summary": pack.summary,
             "installed_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "files": new_files,
-            "archives": new_arch,
         },
     )
-    return {"installed": installed, "kept": kept, "removed": removed}
+    stats["removed"] = removed
+    return stats
 
 
 # ───────────────────────────── fluxos da UI ──────────────────────────────
@@ -1068,7 +979,7 @@ def choose_target() -> Optional[tuple[str, Optional[str], Path]]:
     opts: list[Opt] = []
     for l in launchers:
         if l.instances:
-            badge, color = (f"{l.n_instances} instância(s)", VIOLET)
+            badge, color = (f"{l.n_instances} instância(s)", SKY)
             hint = pretty_path(l.root)
         else:
             _, good = flat_hint(l.root)
@@ -1110,26 +1021,32 @@ def choose_target() -> Optional[tuple[str, Optional[str], Path]]:
         return lau.name, inst_path.name, resolve_mods_dir(inst_path)
 
 
-def do_install(pack: RemotePack, launcher: str, instance: Optional[str], mods_dir: Path) -> bool:
+def do_install(pack: RemotePack, launcher: str, instance: Optional[str], game_dir: Path) -> bool:
     print()
     try:
-        res = install_pack(pack, mods_dir)
+        res = install_pack(pack, game_dir)
     except FriendlyError as e:
-        fail(str(e))
+        fail(str(e).replace("\n", "\n    "))
         return False
     except OSError as e:
-        fail(f"Não consegui escrever em {pretty_path(mods_dir)}: {e}")
+        fail(f"Não consegui escrever em {pretty_path(game_dir)}: {e}")
         return False
-    remember_install(launcher, instance, mods_dir)
+    remember_install(launcher, instance, game_dir)
+    if res.get("already"):
+        panel([paint("Já está na versão mais recente ✦", GREEN, True), "", f"{dim('Pasta ')} {pretty_path(game_dir)}", f"{dim('Versão')} {pack.label}"], GREEN)
+        return True
+    folders = " · ".join(f"{k} {v}" for k, v in res["by_folder"].items() if v)
     lines = [
-        paint("Tudo pronto! ♥", GREEN, True),
+        paint("Absolution instalado! ✦", GREEN, True),
         "",
-        f"{dim('Destino ')} {pretty_path(mods_dir)}",
-        f"{dim('Versão  ')} {pack.label}",
-        f"{dim('Novos   ')} {res['installed']}   {dim('já em dia')} {res['kept']}   {dim('removidos')} {len(res['removed'])}",
-        "",
-        dim("Abra o launcher e jogue. Rode o installer de novo pra atualizar."),
+        f"{dim('Pasta     ')} {pretty_path(game_dir)}",
+        f"{dim('Versão    ')} {pack.label}",
+        f"{dim('Novos     ')} {res['written']}" + (f"  ({folders})" if folders else ""),
+        f"{dim('Já em dia ')} {res['kept']}   {dim('removidos')} {res['removed']}",
     ]
+    if res["backups"]:
+        lines.append(f"{dim('Backups   ')} {res['backups']} config(s) editada(s) por você salva(s) como .bak")
+    lines += ["", dim("Abra o launcher e jogue. Rode o installer de novo pra atualizar.")]
     panel(lines, GREEN)
     return True
 
@@ -1139,21 +1056,22 @@ def install_flow(pack: RemotePack) -> bool:
     if not target:
         return False
     launcher, instance, mods_dir = target
+    game_dir = mods_dir.parent  # o pacote vai inteiro (config, mods, resourcepacks, shaderpacks) pra pasta do Minecraft
     print()
     panel(
         [
             paint("Resumo", WHITE, True),
             f"{dim('Launcher ')} {launcher}",
             f"{dim('Instância')} {instance or '—'}",
-            f"{dim('Destino  ')} {pretty_path(mods_dir)}",
-            f"{dim('Modpack  ')} {pack.label} · {pack.count_label}",
+            f"{dim('Pasta MC ')} {pretty_path(game_dir)}",
+            f"{dim('Pacote   ')} Absolution {pack.label}",
         ]
     )
     print()
     i = select("Instalar agora?", [Opt("Sim, instalar"), Opt("Não, voltar")])
     if i != 0:
         return False
-    return do_install(pack, launcher, instance, mods_dir)
+    return do_install(pack, launcher, instance, game_dir)
 
 
 def show_statuses(pack: RemotePack, installs: list[dict]) -> list[dict]:
@@ -1173,6 +1091,20 @@ def show_statuses(pack: RemotePack, installs: list[dict]) -> list[dict]:
     return outdated
 
 
+def show_news(pack: RemotePack) -> None:
+    if not pack.summary:
+        return
+    items = [s.strip() for s in re.split(r";|\\n", pack.summary) if s.strip()]
+    width = term_width() - 14
+    lines = [paint(f"Novidades da versão {pack.label}", WHITE, True), ""]
+    for it in items:
+        wrapped = textwrap.wrap(it, width) or [it]
+        lines.append(f"{paint('•', MINT, True)} {wrapped[0]}")
+        lines += [f"  {w}" for w in wrapped[1:]]
+    panel(lines, MINT)
+    print()
+
+
 def pause() -> None:
     if TTY and (IS_WIN or getattr(sys, "frozen", False)):
         try:
@@ -1182,7 +1114,7 @@ def pause() -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Installer do modpack bemylover (NeoForge 1.21.1)")
+    ap = argparse.ArgumentParser(description="Absolution — installer do modpack (NeoForge 1.21.1)")
     ap.add_argument("--check", action="store_true", help="só verifica atualizações (exit 10 se houver)")
     ap.add_argument("--update", action="store_true", help="atualiza tudo que já foi instalado, sem perguntas")
     args = ap.parse_args()
@@ -1195,7 +1127,7 @@ def main() -> int:
         fail(str(e).replace("\n", "\n    "))
         pause()
         return 2
-    ok(f"Versão {paint(pack.label, WHITE, True)} do modpack · {pack.count_label}")
+    ok(f"Versão {paint(pack.label, WHITE, True)} do Absolution")
     print()
 
     installs = load_installs()
@@ -1206,8 +1138,11 @@ def main() -> int:
     if args.update:
         for inst in outdated:
             info(f"Atualizando {inst_title(inst)}")
-            do_install(pack, inst["launcher"], inst.get("instance"), Path(inst["mods_dir"]))
+            do_install(pack, inst["launcher"], inst.get("instance"), Path(inst["game_dir"]))
         return 0
+
+    if outdated or not installs:
+        show_news(pack)
 
     while True:
         opts: list[Opt] = []
@@ -1226,14 +1161,13 @@ def main() -> int:
         if choice == "update":
             for inst in outdated:
                 info(f"Atualizando {inst_title(inst)}")
-                do_install(pack, inst["launcher"], inst.get("instance"), Path(inst["mods_dir"]))
+                do_install(pack, inst["launcher"], inst.get("instance"), Path(inst["game_dir"]))
             pause()
             return 0
         if install_flow(pack):
             pause()
             return 0
-        installs = load_installs() or installs  # voltou: mostra o menu normal
-        installs = installs or [{}]
+        installs = load_installs() or [{}]  # voltou: mostra o menu normal
 
 
 if __name__ == "__main__":
