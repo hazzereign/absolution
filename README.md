@@ -1,5 +1,5 @@
 <img src="./bmlbanner.png" width="1200" alt="banner"></img>
-# ♡ Be My Lover ♡ [PT-BR]
+# ♡ Absolution ♡ [PT-BR]
 ### Um pequeno mundo feito para dois.
 
 <p align="center">
