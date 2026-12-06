@@ -1,3 +1,3 @@
-2.2.2
-https://drive.google.com/file/d/1DpuMHyZQ0o8neKJkmUQYVN-rCnrA8E_i/view?usp=drive_link
-Mais comidas, mais otimização, mais imersão.
+2.3.0
+https://drive.google.com/file/d/1dLLidGcJk0HG6kF4QgX9XkiJHBq4wqBM/view?usp=drive_link
+Roupas, compatibilidade entre CPU e GPU, mais opções pra geração de mundos, atualização dos mods desatualizados.
